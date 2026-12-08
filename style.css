@@ -1,0 +1,406 @@
+
+/* =================================
+   CINEMA - HOMEPAGE STYLE
+================================= */
+
+/* GENERAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080E19;
+    color: #FFFFFF;
+}
+
+
+/* =================================
+   NAVBAR AND BANNER
+================================= */
+
+.top-area {
+    position: relative;
+    overflow: hidden;
+    padding: 30px 7% 35px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(55, 112, 195, 0.85),
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse at 0% 85%,
+            rgba(40, 95, 175, 0.75),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 100% 75%,
+            rgba(48, 105, 185, 0.7),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(24, 65, 125, 0.65),
+            transparent 65%
+        ),
+        #080E19;
+
+    border-bottom: 2px solid #D7B66D;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    color: #D7B66D;
+    text-decoration: none;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+nav a:hover,
+nav a.active {
+    color: #D7B66D;
+}
+
+
+/* =================================
+   MAIN CATALOG
+================================= */
+
+.catalog {
+    padding: 50px 7%;
+}
+
+.movie-section {
+    width: 100%;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.eyebrow {
+    color: #D7B66D;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.section-heading h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+
+/* =================================
+   SEARCH AND FILTER
+================================= */
+
+.search-area {
+    margin-bottom: 20px;
+}
+
+.search-area input {
+    width: 100%;
+    max-width: 400px;
+    padding: 13px 16px;
+    background: #111C2D;
+    border: 1px solid #526783;
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-area input:focus {
+    border-color: #D7B66D;
+}
+
+.search-area input::placeholder {
+    color: #AAB4C2;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 35px;
+}
+
+.filter-btn {
+    padding: 10px 20px;
+    background: #111C2D;
+    border: 1px solid #526783;
+    color: #FFFFFF;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #D7B66D;
+    color: #080E19;
+    border-color: #D7B66D;
+}
+
+
+/* =================================
+   MOVIE GRID
+================================= */
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+}
+
+.movie-card {
+    background: #111C2D;
+    border: 1px solid #253750;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.movie-card:hover {
+    transform: translateY(-6px);
+    border-color: #D7B66D;
+}
+
+.poster {
+    height: 300px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #285FAF, #080E19);
+}
+
+.poster-frozen {
+    background: linear-gradient(145deg, #8CC9E8, #183C70);
+}
+
+.poster-moana {
+    background: linear-gradient(145deg, #249DAB, #103C54);
+}
+
+.poster-encanto {
+    background: linear-gradient(145deg, #BA6E9C, #482A65);
+}
+
+.poster-spiderman {
+    background: linear-gradient(145deg, #B83232, #172D52);
+}
+
+.poster-spiderverse {
+    background: linear-gradient(145deg, #713D9A, #172D52);
+}
+
+.poster-batman {
+    background: linear-gradient(145deg, #45566D, #080E19);
+}
+
+.poster-exorcist {
+    background: linear-gradient(145deg, #405A48, #080E19);
+}
+
+.poster-conjuring {
+    background: linear-gradient(145deg, #66504A, #080E19);
+}
+
+.poster-insidious {
+    background: linear-gradient(145deg, #573D70, #080E19);
+}
+
+.poster-label {
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-align: center;
+    padding: 10px;
+}
+
+.favorite-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(8, 14, 25, 0.8);
+    color: #FFFFFF;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.favorite-btn:hover {
+    color: #D7B66D;
+}
+
+.favorite-btn.active {
+    color: #D7B66D;
+}
+
+.movie-card h3 {
+    font-size: 18px;
+    margin: 18px 16px 8px;
+}
+
+.movie-card p {
+    color: #AAB4C2;
+    font-size: 13px;
+    margin: 0 16px 20px;
+}
+
+
+/* =================================
+   WATCHLIST
+================================= */
+
+.watchlist-info {
+    margin-top: 60px;
+    padding: 35px;
+    background: #111C2D;
+    border: 1px solid #253750;
+    border-radius: 10px;
+}
+
+.watchlist-info h2 {
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.watchlist-info p {
+    color: #AAB4C2;
+    line-height: 1.7;
+}
+
+#watchlistCount {
+    color: #D7B66D;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.no-results {
+    color: #AAB4C2;
+    padding: 20px 0;
+}
+
+
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+    text-align: center;
+    padding: 35px 7%;
+    background: #050A12;
+    border-top: 1px solid #D7B66D;
+}
+
+footer .logo {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+footer p {
+    color: #AAB4C2;
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+footer .copyright {
+    margin-top: 20px;
+}
+
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    .catalog {
+        padding: 35px 5%;
+    }
+
+    .section-heading h1 {
+        font-size: 27px;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .poster {
+        height: 220px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .movie-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .poster {
+        height: 280px;
+    }
+
+    .filter-buttons {
+        gap: 8px;
+    }
+}
+.section-heading h1,
+.poster-label,
+.movie-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+}
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}

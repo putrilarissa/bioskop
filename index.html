@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA | Your Movie Destination</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER AND NAVIGATION -->
+    <header class="top-area">
+        <div class="navbar">
+
+            <a href="index.html" class="logo">CINEMA</a>
+
+            <nav>
+                <a href="index.html" class="active">Home</a>
+                <a href="movies.html">Movies</a>
+                <a href="jadwal.html">Showtimes</a>
+                <a href="booking.html">Booking</a>
+                <a href="about.html">About</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="catalog">
+
+        <!-- TRENDING SECTION -->
+        <section class="movie-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">WHAT EVERYONE IS WATCHING</p>
+                    <h1>Now Trending</h1>
+                </div>
+            </div>
+
+
+            <!-- SEARCH -->
+            <div class="search-area">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Cari judul film..."
+                >
+            </div>
+
+
+            <!-- CATEGORY FILTER -->
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">
+                    All Movies
+                </button>
+
+                <button class="filter-btn" data-filter="disney">
+                    Disney
+                </button>
+
+                <button class="filter-btn" data-filter="superhero">
+                    Superhero
+                </button>
+
+                <button class="filter-btn" data-filter="horror">
+                    Horror
+                </button>
+            </div>
+
+
+            <!-- MOVIE CARDS -->
+            <div class="movie-grid" id="movieGrid">
+
+                <!-- DISNEY -->
+                <article class="movie-card" data-category="disney">
+                    <div class="poster">
+    <img src="images/frozen.jpg" alt="Frozen Movie Poster">
+</div>
+
+                    <h3>Frozen</h3>
+                    <p>Animation · Fantasy</p>
+                </article>
+
+
+                <article class="movie-card" data-category="disney">
+                    <div class="poster">
+    <img src="images/moana.jpg" alt="Moana Movie Poster">
+</div>
+
+                    <h3>Moana</h3>
+                    <p>Animation · Adventure</p>
+                </article>
+
+
+                <article class="movie-card" data-category="disney">
+                    <div class="poster">
+    <img src="images/encanto.jpg" alt="Encanto Movie Poster">
+</div>
+
+                    <h3>Encanto</h3>
+                    <p>Animation · Musical</p>
+                </article>
+
+
+                <!-- SUPERHERO -->
+                <article class="movie-card" data-category="superhero">
+                   <div class="poster">
+    <img src="images/spiderman no way home.jpg" alt="Spider-Man: No Way Home Movie Poster">
+</div>
+
+                    <h3>Spider-Man: No Way Home</h3>
+                    <p>Action · Sci-Fi</p>
+                </article>
+
+
+                <article class="movie-card" data-category="superhero">
+                    <div class="poster">
+    <img src="images/spiderman into the spiderverse.jpg" alt="Spider-Man: Into the Spider-Verse Movie Poster">
+</div>
+
+                    <h3>Spider-Man: Into the Spider-Verse</h3>
+                    <p>Animation · Action</p>
+                </article>
+
+
+                <article class="movie-card" data-category="superhero">
+                    <div class="poster">
+    <img src="images/the batman.jpg" alt="The Batman Movie Poster">
+</div>
+
+                    <h3>The Batman</h3>
+                    <p>Action · Crime</p>
+                </article>
+
+
+                <!-- HORROR -->
+                <article class="movie-card" data-category="horror">
+                    <div class="poster">
+    <img src="images/exorcist.jpeg" alt="The Exorcist Movie Poster">
+</div>
+
+                    <h3>The Exorcist</h3>
+                    <p>Horror · Classic</p>
+                </article>
+
+
+                <article class="movie-card" data-category="horror">
+                    <div class="poster">
+    <img src="images/the conjuring.jpeg" alt="The Conjuring Movie Poster">
+</div>
+
+                    <h3>The Conjuring</h3>
+                    <p>Horror · Mystery</p>
+                </article>
+
+
+                <article class="movie-card" data-category="horror">
+                    <div class="poster">
+    <img src="images/insidious.jpeg" alt="Insidious Movie Poster">
+</div>
+
+                    <h3>Insidious</h3>
+                    <p>Horror · Thriller</p>
+                </article>
+
+            </div>
+
+
+            <!-- NO SEARCH RESULTS -->
+            <p id="noResults" class="no-results" hidden>
+                Film tidak ditemukan. Coba kata kunci lain.
+            </p>
+
+        </section>
+
+
+        <!-- WATCHLIST INFORMATION -->
+        <section class="watchlist-info">
+
+            <p class="eyebrow">SAVE YOUR FAVORITES</p>
+
+            <h2>Your Movie Watchlist</h2>
+
+            <p>
+                Klik ikon hati pada film untuk menandainya sebagai
+                salah satu film favoritmu.
+            </p>
+
+            <p id="watchlistCount">0 movies saved</p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <a href="index.html" class="logo">CINEMA</a>
+
+        <p>Your destination for every cinematic experience.</p>
+
+        <p class="copyright">
+            © 2026 CINEMA. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
