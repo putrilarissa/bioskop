@@ -1,218 +1,82 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CINEMA | Your Movie Destination</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinema | Daftar Film</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <header class="navbar">
+    <a class="brand" href="#home">CINEMA</a>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#movies">Daftar Film</a>
+      <a href="#about">Tentang</a>
+    </nav>
+  </header>
 
-    <!-- HEADER AND NAVIGATION -->
-    <header class="top-area">
-        <div class="navbar">
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">SELAMAT DATANG DI CINEMA</p>
+        <h1>Temukan film<br><span>favoritmu.</span></h1>
+        <p class="hero-description">Jelajahi berbagai pilihan film dan temukan cerita yang ingin kamu nikmati.</p>
+        <a class="primary-button" href="#movies">Jelajahi Film</a>
+      </div>
+      <div class="hero-decoration" aria-hidden="true">CINEMA<br>EXPERIENCE</div>
+    </section>
 
-            <a href="index.html" class="logo">CINEMA</a>
-
-            <nav>
-                <a href="index.html" class="active">Home</a>
-                <a href="movies.html">Movies</a>
-                <a href="jadwal.html">Showtimes</a>
-                <a href="booking.html">Booking</a>
-                <a href="about.html">About</a>
-            </nav>
-
+    <section class="movies-section" id="movies">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PILIHAN UNTUKMU</p>
+          <h2>Daftar Film</h2>
         </div>
-    </header>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+      </div>
 
+      <div class="toolbar">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" id="search-input" placeholder="Cari judul film..." autocomplete="off">
+        </label>
+        <label class="filter-control">
+          <span>Genre</span>
+          <select id="genre-filter">
+            <option value="all">Semua Genre</option>
+            <option value="Animation">Animation</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Action">Action</option>
+            <option value="Horror">Horror</option>
+          </select>
+        </label>
+        <button id="reset-button" class="reset-button" type="button">Reset</button>
+      </div>
 
-    <!-- MAIN CONTENT -->
-    <main class="catalog">
+      <div id="movie-grid" class="movie-grid"></div>
+      <p id="empty-message" class="empty-message" hidden>Film tidak ditemukan. Coba kata kunci atau genre lain.</p>
+    </section>
 
-        <!-- TRENDING SECTION -->
-        <section class="movie-section">
+    <section class="about-section" id="about">
+      <p class="eyebrow">TENTANG CINEMA</p>
+      <h2>Satu tempat untuk menemukan cerita.</h2>
+      <p>Cinema adalah website katalog film yang membantu pengunjung menjelajahi film berdasarkan judul dan genre.</p>
+    </section>
+  </main>
 
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">WHAT EVERYONE IS WATCHING</p>
-                    <h1>Now Trending</h1>
-                </div>
-            </div>
+  <footer><p>© 2026 Cinema. Dibuat untuk proyek UAS.</p></footer>
 
+  <dialog id="movie-dialog" class="movie-dialog">
+    <button class="close-dialog" id="close-dialog" aria-label="Tutup" type="button">×</button>
+    <img id="dialog-poster" src="" alt="">
+    <div class="dialog-content">
+      <p id="dialog-genre" class="eyebrow"></p>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+    </div>
+  </dialog>
 
-            <!-- SEARCH -->
-            <div class="search-area">
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Cari judul film..."
-                >
-            </div>
-
-
-            <!-- CATEGORY FILTER -->
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">
-                    All Movies
-                </button>
-
-                <button class="filter-btn" data-filter="disney">
-                    Disney
-                </button>
-
-                <button class="filter-btn" data-filter="superhero">
-                    Superhero
-                </button>
-
-                <button class="filter-btn" data-filter="horror">
-                    Horror
-                </button>
-            </div>
-
-
-            <!-- MOVIE CARDS -->
-            <div class="movie-grid" id="movieGrid">
-
-                <!-- DISNEY -->
-                <article class="movie-card" data-category="disney">
-                    <div class="poster">
-    <img src="images/frozen.jpg" alt="Frozen Movie Poster">
-</div>
-
-                    <h3>Frozen</h3>
-                    <p>Animation · Fantasy</p>
-                </article>
-
-
-                <article class="movie-card" data-category="disney">
-                    <div class="poster">
-    <img src="images/moana.jpg" alt="Moana Movie Poster">
-</div>
-
-                    <h3>Moana</h3>
-                    <p>Animation · Adventure</p>
-                </article>
-
-
-                <article class="movie-card" data-category="disney">
-                    <div class="poster">
-    <img src="images/encanto.jpg" alt="Encanto Movie Poster">
-</div>
-
-                    <h3>Encanto</h3>
-                    <p>Animation · Musical</p>
-                </article>
-
-
-                <!-- SUPERHERO -->
-                <article class="movie-card" data-category="superhero">
-                   <div class="poster">
-    <img src="images/spiderman no way home.jpg" alt="Spider-Man: No Way Home Movie Poster">
-</div>
-
-                    <h3>Spider-Man: No Way Home</h3>
-                    <p>Action · Sci-Fi</p>
-                </article>
-
-
-                <article class="movie-card" data-category="superhero">
-                    <div class="poster">
-    <img src="images/spiderman into the spiderverse.jpg" alt="Spider-Man: Into the Spider-Verse Movie Poster">
-</div>
-
-                    <h3>Spider-Man: Into the Spider-Verse</h3>
-                    <p>Animation · Action</p>
-                </article>
-
-
-                <article class="movie-card" data-category="superhero">
-                    <div class="poster">
-    <img src="images/the batman.jpg" alt="The Batman Movie Poster">
-</div>
-
-                    <h3>The Batman</h3>
-                    <p>Action · Crime</p>
-                </article>
-
-
-                <!-- HORROR -->
-                <article class="movie-card" data-category="horror">
-                    <div class="poster">
-    <img src="images/exorcist.jpeg" alt="The Exorcist Movie Poster">
-</div>
-
-                    <h3>The Exorcist</h3>
-                    <p>Horror · Classic</p>
-                </article>
-
-
-                <article class="movie-card" data-category="horror">
-                    <div class="poster">
-    <img src="images/the conjuring.jpeg" alt="The Conjuring Movie Poster">
-</div>
-
-                    <h3>The Conjuring</h3>
-                    <p>Horror · Mystery</p>
-                </article>
-
-
-                <article class="movie-card" data-category="horror">
-                    <div class="poster">
-    <img src="images/insidious.jpeg" alt="Insidious Movie Poster">
-</div>
-
-                    <h3>Insidious</h3>
-                    <p>Horror · Thriller</p>
-                </article>
-
-            </div>
-
-
-            <!-- NO SEARCH RESULTS -->
-            <p id="noResults" class="no-results" hidden>
-                Film tidak ditemukan. Coba kata kunci lain.
-            </p>
-
-        </section>
-
-
-        <!-- WATCHLIST INFORMATION -->
-        <section class="watchlist-info">
-
-            <p class="eyebrow">SAVE YOUR FAVORITES</p>
-
-            <h2>Your Movie Watchlist</h2>
-
-            <p>
-                Klik ikon hati pada film untuk menandainya sebagai
-                salah satu film favoritmu.
-            </p>
-
-            <p id="watchlistCount">0 movies saved</p>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer>
-
-        <a href="index.html" class="logo">CINEMA</a>
-
-        <p>Your destination for every cinematic experience.</p>
-
-        <p class="copyright">
-            © 2026 CINEMA. All Rights Reserved.
-        </p>
-
-    </footer>
-
-
-    <!-- JAVASCRIPT -->
-    <script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
