@@ -20,6 +20,9 @@ CINEMA merupakan website yang menyediakan informasi mengenai film-film yang seda
 Cara Menjalankan Website
 
 1.Download atau clone repository CINEMA ke komputer.
+
 2.Ekstrak file ZIP jika mengunduh dalam bentuk ZIP.
+
 3.Buka folder project CINEMA.
+
 4.Jalankan website melalui browser
