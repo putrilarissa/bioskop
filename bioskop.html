@@ -1,0 +1,629 @@
+!  <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Tayang Bioskop</title>
+  <style>
+    :root {
+      --midnight-navy: #080E19;
+      --royal-navy: #3770C3;
+      --deep-blue-glow: #285FAF;
+      --champagne-gold: #D7B66D;
+      --white: #FFFFFF;
+      --soft-grey: #AAB4C2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--midnight-navy);
+      color: var(--white);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 580px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(55, 112, 195, 0.35) 0%, rgba(8, 14, 25, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px;
+      right: -80px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(40, 95, 175, 0.25) 0%, rgba(8, 14, 25, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 840px;
+      margin: 0 auto;
+      background: rgba(13, 22, 38, 0.88);
+      border: 1px solid rgba(215, 182, 109, 0.35);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(55, 112, 195, 0.15);
+    }
+
+    .section-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--champagne-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+
+    /* Daftar Film */
+    .movie-list {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .movie-card {
+      flex: 0 0 115px;
+      background: rgba(8, 14, 25, 0.85);
+      border: 1px solid rgba(170, 180, 194, 0.25);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .movie-card:hover {
+      border-color: var(--royal-navy);
+      transform: translateY(-2px);
+    }
+
+    .movie-card.active {
+      border: 1.5px solid var(--champagne-gold);
+      background: linear-gradient(160deg, rgba(55, 112, 195, 0.32), rgba(8, 14, 25, 0.92));
+      box-shadow: 0 0 16px rgba(55, 112, 195, 0.45);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: #132038;
+    }
+
+    .movie-card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Info Film Aktif */
+    .movie-detail {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 0;
+      margin-bottom: 24px;
+      border-top: 1px solid rgba(215, 182, 109, 0.25);
+      border-bottom: 1px solid rgba(215, 182, 109, 0.25);
+    }
+
+    .movie-detail img {
+      width: 82px;
+      height: 116px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--champagne-gold);
+      background: #132038;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--champagne-gold);
+      border: 1px solid var(--champagne-gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .movie-detail h1 {
+      font-size: 1.5rem;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+
+    .movie-detail p {
+      font-size: 0.9rem;
+      color: var(--soft-grey);
+    }
+
+    /* Pilihan Tanggal */
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .date-btn {
+      background: rgba(8, 14, 25, 0.8);
+      border: 1px solid rgba(170, 180, 194, 0.25);
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: var(--white);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .date-btn:hover {
+      border-color: var(--royal-navy);
+    }
+
+    .date-btn.active {
+      background: linear-gradient(145deg, rgba(55, 112, 195, 0.35), rgba(40, 95, 175, 0.2));
+      border: 1.5px solid var(--champagne-gold);
+      box-shadow: 0 0 16px rgba(55, 112, 195, 0.4);
+    }
+
+    .date-btn small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--soft-grey);
+      margin-bottom: 4px;
+    }
+
+    .date-btn.active small {
+      color: var(--champagne-gold);
+    }
+
+    .date-btn strong {
+      font-size: 1.08rem;
+    }
+
+    /* Studio & Jam */
+    .studio-box {
+      background: rgba(8, 14, 25, 0.65);
+      border: 1px solid rgba(215, 182, 109, 0.25);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .studio-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(170, 180, 194, 0.2);
+    }
+
+    .studio-name {
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .studio-price {
+      font-weight: 600;
+      color: var(--champagne-gold);
+      font-size: 0.92rem;
+    }
+
+    .time-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .time-btn {
+      background: transparent;
+      border: 1px solid var(--royal-navy);
+      color: var(--white);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .time-btn:hover {
+      background: var(--deep-blue-glow);
+      box-shadow: 0 0 12px rgba(40, 95, 175, 0.5);
+    }
+
+    .time-btn.selected {
+      background: var(--champagne-gold);
+      border-color: var(--champagne-gold);
+      color: var(--midnight-navy);
+    }
+
+    /* Tambah Gambar Sendiri */
+    .upload-box {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(8, 14, 25, 0.75);
+      border: 1px dashed rgba(215, 182, 109, 0.45);
+    }
+
+    .upload-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(170, 180, 194, 0.3);
+      background: var(--midnight-navy);
+      color: var(--white);
+      font-size: 0.9rem;
+    }
+
+    .btn-upload {
+      background: transparent;
+      border: 1px solid var(--champagne-gold);
+      color: var(--champagne-gold);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-upload:hover {
+      background: var(--champagne-gold);
+      color: var(--midnight-navy);
+    }
+
+    /* Ringkasan */
+    .summary {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(215, 182, 109, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .summary p {
+      font-size: 0.85rem;
+      color: var(--soft-grey);
+      margin-bottom: 4px;
+    }
+
+    .summary h3 {
+      font-size: 0.98rem;
+      color: var(--white);
+    }
+
+    .summary span {
+      color: var(--champagne-gold);
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--royal-navy), var(--deep-blue-glow));
+      border: 1px solid var(--champagne-gold);
+      color: var(--white);
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-next:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: var(--soft-grey);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="section-title">1. Pilih Film</div>
+    <div class="movie-list" id="movieList"></div>
+
+    <div class="movie-detail">
+      <img src="frozen.jpg" alt="Poster Film" id="detailPoster">
+      <div>
+        <span class="badge" id="detailRating">SU</span>
+        <h1 id="detailTitle">Frozen</h1>
+        <p id="detailMeta">Animation · Fantasy</p>
+      </div>
+    </div>
+
+    <div class="section-title">2. Pilih Tanggal</div>
+    <div class="date-grid" id="dateGrid">
+      <button class="date-btn active" data-date="Selasa, 8 Des"><small>Hari Ini</small><strong>8 Des</strong></button>
+      <button class="date-btn" data-date="Rabu, 9 Des"><small>Rabu</small><strong>9 Des</strong></button>
+      <button class="date-btn" data-date="Kamis, 10 Des"><small>Kamis</small><strong>10 Des</strong></button>
+      <button class="date-btn" data-date="Jumat, 11 Des"><small>Jumat</small><strong>11 Des</strong></button>
+      <button class="date-btn" data-date="Sabtu, 12 Des"><small>Sabtu</small><strong>12 Des</strong></button>
+    </div>
+
+    <div class="section-title">3. Pilih Studio & Jam</div>
+    <div id="studioList"></div>
+
+    <div class="upload-box">
+      <div class="section-title" style="margin-bottom: 4px;">4. Tambah Gambar Sendiri</div>
+      <form id="uploadForm">
+        <div class="upload-inputs">
+          <input type="text" id="customTitle" class="field" placeholder="Judul film baru" required>
+          <input type="text" id="customGenre" class="field" placeholder="Genre (opsional)">
+          <input type="file" id="customFile" class="field" accept="image/*" required>
+        </div>
+        <button type="submit" class="btn-upload">+ Tambah Gambar & Film</button>
+      </form>
+    </div>
+
+    <div class="summary">
+      <div>
+        <p>Jadwal Terpilih:</p>
+        <h3 id="summaryText">Frozen &bull; Selasa, 8 Des &bull; <span>Belum pilih jam</span></h3>
+      </div>
+      <button class="btn-next" id="nextBtn" disabled>Konfirmasi Jadwal</button>
+    </div>
+  </div>
+
+  <script>
+    const movies = [
+      {
+        title: "Frozen",
+        image: "frozen.jpg",
+        meta: "Animation · Fantasy",
+        rating: "SU",
+        studios: [
+          { name: "Regular 2D • Studio 1", price: "Rp 45.000", times: ["12:00", "14:15", "16:30", "18:45"] },
+          { name: "Gold Class • Studio Premiere", price: "Rp 90.000", times: ["13:30", "17:00"] }
+        ]
+      },
+      {
+        title: "Moana",
+        image: "moana.jpg",
+        meta: "Animation · Adventure",
+        rating: "SU",
+        studios: [
+          { name: "Regular 2D • Studio 1", price: "Rp 45.000", times: ["12:15", "14:40", "17:05"] }
+        ]
+      },
+      {
+        title: "Encanto",
+        image: "encanto.jpg",
+        meta: "Animation · Musical",
+        rating: "SU",
+        studios: [
+          { name: "Regular 2D • Studio 2", price: "Rp 45.000", times: ["13:00", "15:20", "17:40"] }
+        ]
+      },
+      {
+        title: "Spider-Man: No Way Home",
+        image: "spiderman no way home.jpg",
+        meta: "Action · Sci-Fi",
+        rating: "R13+",
+        studios: [
+          { name: "Regular 2D • Studio 1", price: "Rp 55.000", times: ["13:15", "16:15", "19:15", "22:00"] },
+          { name: "Gold Class • Studio Premiere", price: "Rp 100.000", times: ["14:30", "17:45", "21:00"] }
+        ]
+      },
+      {
+        title: "Spider-Man: Into the Spider-Verse",
+        image: "spiderman into the spiderverse.jpg",
+        meta: "Animation · Action",
+        rating: "SU",
+        studios: [
+          { name: "Regular 2D • Studio 2", price: "Rp 50.000", times: ["13:00", "15:30", "18:00", "20:30"] }
+        ]
+      },
+      {
+        title: "The Batman",
+        image: "the batman.jpg",
+        meta: "Action · Crime",
+        rating: "R13+",
+        studios: [
+          { name: "Regular 2D • Studio 3", price: "Rp 55.000", times: ["13:00", "16:30", "20:00"] },
+          { name: "Gold Class • Studio Premiere", price: "Rp 100.000", times: ["15:00", "19:00"] }
+        ]
+      },
+      {
+        title: "The Exorcist",
+        image: "exorcist.jpeg",
+        meta: "Horror · Classic",
+        rating: "D17+",
+        studios: [
+          { name: "Regular 2D • Studio 4", price: "Rp 50.000", times: ["15:00", "17:30", "20:00", "22:15"] }
+        ]
+      },
+      {
+        title: "The Conjuring",
+        image: "the conjuring.jpeg",
+        meta: "Horror · Mystery",
+        rating: "D17+",
+        studios: [
+          { name: "Regular 2D • Studio 4", price: "Rp 50.000", times: ["14:45", "17:15", "19:45", "22:10"] }
+        ]
+      },
+      {
+        title: "Insidious",
+        image: "insidious.jpeg",
+        meta: "Horror · Thriller",
+        rating: "R13+",
+        studios: [
+          { name: "Regular 2D • Studio 3", price: "Rp 50.000", times: ["14:20", "16:45", "19:10", "21:30"] }
+        ]
+      }
+    ];
+
+    const movieList = document.getElementById('movieList');
+    const studioList = document.getElementById('studioList');
+    const detailPoster = document.getElementById('detailPoster');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailMeta = document.getElementById('detailMeta');
+    const detailRating = document.getElementById('detailRating');
+    const summaryText = document.getElementById('summaryText');
+    const nextBtn = document.getElementById('nextBtn');
+    const dateButtons = document.querySelectorAll('.date-btn');
+    const uploadForm = document.getElementById('uploadForm');
+
+    let currentMovie = movies[0];
+    let currentDate = 'Selasa, 8 Des';
+    let currentStudio = '';
+    let currentTime = '';
+    let currentPrice = '';
+
+    function renderMovieCards(activeIdx = 0) {
+      movieList.innerHTML = '';
+      movies.forEach((movie, idx) => {
+        const card = document.createElement('div');
+        card.className = `movie-card ${idx === activeIdx ? 'active' : ''}`;
+        card.innerHTML = `
+          <img src="${movie.image}" alt="${movie.title}">
+          <div class="movie-card-title">${movie.title}</div>
+        `;
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.movie-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          setMovie(movie);
+        });
+        movieList.appendChild(card);
+      });
+    }
+
+    function setMovie(movie) {
+      currentMovie = movie;
+      currentStudio = '';
+      currentTime = '';
+      currentPrice = '';
+
+      detailPoster.src = movie.image;
+      detailTitle.textContent = movie.title;
+      detailMeta.textContent = movie.meta;
+      detailRating.textContent = movie.rating;
+
+      renderStudios(movie.studios);
+      updateSummary();
+    }
+
+    function renderStudios(studios) {
+      studioList.innerHTML = '';
+      studios.forEach(studio => {
+        const box = document.createElement('div');
+        box.className = 'studio-box';
+        const btns = studio.times.map(time =>
+          `<button class="time-btn" data-studio="${studio.name}" data-price="${studio.price}">${time}</button>`
+        ).join('');
+
+        box.innerHTML = `
+          <div class="studio-top">
+            <span class="studio-name">${studio.name}</span>
+            <span class="studio-price">${studio.price}</span>
+          </div>
+          <div class="time-list">${btns}</div>
+        `;
+        studioList.appendChild(box);
+      });
+
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          currentStudio = btn.getAttribute('data-studio');
+          currentTime = btn.textContent;
+          currentPrice = btn.getAttribute('data-price');
+          updateSummary();
+        });
+      });
+    }
+
+    function updateSummary() {
+      if (currentTime && currentStudio) {
+        summaryText.innerHTML = `${currentMovie.title} &bull; ${currentDate} &bull; <span>${currentStudio} (${currentTime}) - ${currentPrice}</span>`;
+        nextBtn.disabled = false;
+      } else {
+        summaryText.innerHTML = `${currentMovie.title} &bull; ${currentDate} &bull; <span>Belum pilih jam</span>`;
+        nextBtn.disabled = true;
+      }
+    }
+
+    dateButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        dateButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDate = btn.getAttribute('data-date');
+        updateSummary();
+      });
+    });
+
+    uploadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('customTitle').value.trim();
+      const meta = document.getElementById('customGenre').value.trim() || "Special Screening";
+      const file = document.getElementById('customFile').files[0];
+
+      if (!title || !file) return;
+
+      const added = {
+        title,
+        image: URL.createObjectURL(file),
+        meta,
+        rating: "R13+",
+        studios: [
+          { name: "Regular 2D • Studio 1", price: "Rp 50.000", times: ["14:00", "17:00", "20:00"] }
+        ]
+      };
+
+      movies.push(added);
+      const idx = movies.length - 1;
+      renderMovieCards(idx);
+      setMovie(added);
+      uploadForm.reset();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      alert(`Film: ${currentMovie.title}\nTanggal: ${currentDate}\nStudio: ${currentStudio}\nJam: ${currentTime}\nHarga: ${currentPrice}`);
+    });
+
+    renderMovieCards(0);
+    setMovie(movies[0]);
+  </script>
+
+</body>
+</html>
