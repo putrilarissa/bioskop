@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Tiket | Aurora Fest</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">A</span><span>AURORA<span class="brand-light">FEST</span></span></a>
+    <span class="event-tag">OFFICIAL TICKET BOOKING</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">LIVE MUSIC EXPERIENCE · 2026</p>
+        <h1>Make your night<br><span>unforgettable.</span></h1>
+        <p class="hero-copy">Pilih tempat terbaikmu dan amankan tiket untuk pengalaman musik yang tidak terlupakan.</p>
+        <div class="event-meta">
+          <span>◷ 19.00 WIB</span><span>▣ 20 Desember 2026</span><span>⌖ Jakarta</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Ilustrasi panggung konser">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="stage"><div class="stage-light"></div><div class="stage-light second"></div><div class="stage-floor"></div></div>
+        <div class="hero-note">ONE NIGHT<br>ONLY<span>✦</span></div>
+      </div>
+    </section>
+
+    <section class="booking-layout">
+      <div class="seat-panel panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">STEP 01</p><h2>Pilih kursi</h2><p class="muted">Klik kursi untuk memilih atau membatalkan pilihan.</p></div>
+          <span class="live-pill"><i></i> Seat map</span>
+        </div>
+
+        <div class="legend">
+          <span><i class="legend-box available"></i>Tersedia</span>
+          <span><i class="legend-box selected"></i>Dipilih</span>
+          <span><i class="legend-box occupied"></i>Terisi</span>
+        </div>
+
+        <div class="stage-label"><span>✦</span> STAGE / PANGGUNG <span>✦</span></div>
+        <div class="seat-map-wrap">
+          <div class="seat-map" id="seatMap" aria-label="Peta pemilihan kursi"></div>
+        </div>
+        <div class="seat-hint">Tampak dari posisi penonton · Maksimal 6 kursi per pemesanan</div>
+        <div class="selected-line"><span>Kursi pilihan</span><strong id="selectedSeats">Belum ada kursi</strong></div>
+      </div>
+
+      <aside class="summary-panel panel">
+        <p class="eyebrow">STEP 02</p>
+        <h2>Ringkasan tiket</h2>
+        <div class="ticket-event">
+          <div class="ticket-icon">♫</div>
+          <div><strong>Aurora Fest 2026</strong><small>20 Desember 2026 · Jakarta</small></div>
+        </div>
+
+        <div class="price-rows">
+          <div class="price-row"><span>VIP (Baris A–C)</span><strong>Rp80.000</strong></div>
+          <div class="price-row"><span>Regular (Baris D–F)</span><strong>Rp40.000</strong></div>
+          <div class="price-row"><span>Biaya layanan / tiket</span><strong>Rp5.000</strong></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="summary-detail">
+          <div><span>Jumlah tiket</span><strong id="ticketCount">0 tiket</strong></div>
+          <div><span>Subtotal tiket</span><strong id="subtotal">Rp0</strong></div>
+          <div><span>Biaya layanan</span><strong id="serviceFee">Rp0</strong></div>
+        </div>
+        <div class="total-box"><span>Total pembayaran</span><strong id="total">Rp0</strong></div>
+
+        <div class="buyer-fields">
+          <p class="eyebrow">DATA PEMESAN</p>
+          <label for="buyerName">Nama lengkap</label>
+          <input id="buyerName" type="text" placeholder="Masukkan nama kamu">
+          <label for="buyerEmail">Email</label>
+          <input id="buyerEmail" type="email" placeholder="nama@email.com">
+        </div>
+        <button id="bookButton" class="book-button" disabled>Pesan tiket sekarang <span>→</span></button>
+        <p class="secure-note">Demo UAS · Pemesanan tidak diproses sebagai transaksi nyata.</p>
+      </aside>
+    </section>
+    <footer>© 2026 AURORA FEST · Interactive Ticket Booking Demo</footer>
+  </main>
+
+  <div class="modal-backdrop" id="successModal" aria-hidden="true">
+    <div class="modal">
+      <div class="success-icon">✓</div>
+      <p class="eyebrow">BOOKING BERHASIL</p>
+      <h2>Tiket kamu sudah dipilih!</h2>
+      <p id="confirmationText"></p>
+      <div class="modal-total"><span>Total simulasi</span><strong id="confirmationTotal"></strong></div>
+      <button id="closeModal" class="book-button">Selesai</button>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
