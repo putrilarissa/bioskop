@@ -1173,23 +1173,7 @@ dialog p {
 <main>
   <div>
     <section class="panel">
-      <h2>1. Pilih film</h2>
-      <label for="film" class="sr" hidden>Film</label>
-      <select id="film" aria-label="Film"></select>
-    </section>
-
-    <section class="panel">
-      <h2>2. Pilih tanggal</h2>
-      <div class="tanggal" id="tanggal"></div>
-    </section>
-
-    <section class="panel">
-      <h2>3. Pilih studio &amp; jam</h2>
-      <div id="sesi"></div>
-    </section>
-
-    <section class="panel">
-      <h2>4. Jumlah tiket</h2>
+      <h2>1. Jumlah tiket</h2>
       <div class="stepper">
         <button id="kurang" aria-label="Kurangi tiket">&minus;</button>
         <output id="jumlah" aria-live="polite">2</output>
@@ -1199,7 +1183,7 @@ dialog p {
     </section>
 
     <section class="panel">
-      <h2>5. Pilih kursi</h2>
+      <h2>2. Pilih kursi</h2>
       <div class="layar"></div>
       <p class="layar-label">Layar</p>
       <div class="denah" id="denah"></div>
@@ -1215,7 +1199,7 @@ dialog p {
     <h2>Ringkasan pesanan</h2>
     <div class="film-mini">
       <img id="r-poster" src="" alt="" onerror="this.style.visibility='hidden'">
-      <div><strong id="r-judul"></strong><span id="r-jadwal"></span></div>
+      <div><strong id="r-judul">Belum ada film dipilih</strong><span id="r-jadwal">Pilih jadwal pada bagian Jadwal</span></div>
     </div>
     <dl class="rincian" id="rincian"></dl>
     <div class="total"><span>Total bayar</span><strong id="total">Rp0</strong></div>
@@ -1234,51 +1218,33 @@ dialog p {
 </div>
 
 <script>
-  // ---- Data: harga mengikuti kelas studio ----
-  const JADWAL = [
-    { kelas: "Regular 2D", studio: "Studio 1", jam: ["12:00", "14:15", "16:30", "18:45"] },
-    { kelas: "Gold Class", studio: "Studio Premiere", jam: ["13:30", "17:00"] }
-  ];
-  const JUMLAH_HARI = 5;
-  const MAKS_TIKET = 8;
-  const BARIS = ["A", "B", "C", "D", "E", "F", "G", "H"];
-  const films = [
-    { id: "encanto", judul: "Encanto", poster: "images/encanto.jpg" },
-    { id: "exorcist", judul: "The Exorcist: Martyrs", poster: "images/exorcist.jpeg" },
-    { id: "frozen", judul: "Frozen", poster: "images/frozen.jpg" },
-    { id: "insidious", judul: "Insidious", poster: "images/insidious.jpeg" },
-    { id: "moana", judul: "Moana", poster: "images/moana.jpg" },
-    { id: "spiderverse", judul: "Spider-Man: Into the Spider-Verse", poster: "images/spiderman into the spiderverse.jpg" },
-    { id: "nowayhome", judul: "Spider-Man: No Way Home", poster: "images/spiderman no way home.jpg" },
-    { id: "batman", judul: "The Batman", poster: "images/the batman.jpg" },
-    { id: "conjuring", judul: "The Conjuring", poster: "images/the conjuring.jpeg" }
-  ];
-
+window.addEventListener("DOMContentLoaded", () => {
   const $ = id => document.getElementById(id);
-  const selFilm = $("film");
-  // state.tanggal = indeks hari (0 = hari ini), state.kelas = indeks JADWAL, state.jam = teks jam
-  const state = { jumlah: 2, kursi: [], tanggal: 0, kelas: null, jam: null };
+  const BARIS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const MAKS_TIKET = 8;
+  const state = { jumlah: 2, kursi: [] };
+  const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+  const baris = (label, nilai) => "<div><dt>" + label + "</dt><dd>" + nilai + "</dd></div>";
 
-  const rp = n => "Rp" + n.toLocaleString("id-ID");
-  const isoLokal = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const hari = i => { const d = new Date(); d.setDate(d.getDate() + i); return d; };
-  const tglPanjang = i => hari(i).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
-
-  // Jam yang sudah lewat tidak bisa dipilih (hanya untuk hari ini)
-  function jamLewat(i, jam) {
-    if (i !== 0) return false;
-    const [h, m] = jam.split(":").map(Number);
-    const n = new Date();
-    return h * 60 + m <= n.getHours() * 60 + n.getMinutes();
+  // Mengambil pilihan dari bagian Jadwal, bukan meminta pengunjung memilih ulang.
+  function dataJadwal() {
+    const movie = typeof currentMovie !== "undefined" ? currentMovie : null;
+    const studio = typeof currentStudio !== "undefined" ? currentStudio : "";
+    const time = typeof currentTime !== "undefined" ? currentTime : "";
+    const date = typeof currentDate !== "undefined" ? currentDate : "";
+    const priceText = typeof currentPrice !== "undefined" ? currentPrice : "";
+    const studioInfo = movie && movie.studios ? movie.studios.find(x => x.name === studio) : null;
+    const price = Number(String(priceText).replace(/[^0-9]/g, "")) || 0;
+    return { movie, studio, time, date, price, studioInfo };
   }
-  const adaJam = i => JADWAL.some(k => k.jam.some(j => !jamLewat(i, j)));
 
-  // ---- Penyimpanan kursi terisi ----
-  const muatSimpanan = () => { try { return JSON.parse(localStorage.getItem("bioskop-kursi") || "{}"); } catch (e) { return {}; } };
-  function simpan(key, kursi) {
-    const data = muatSimpanan();
-    data[key] = (data[key] || []).concat(kursi);
-    try { localStorage.setItem("bioskop-kursi", JSON.stringify(data)); } catch (e) {}
+  const muatSimpanan = () => {
+    try { return JSON.parse(localStorage.getItem("bioskop-kursi") || "{}"); }
+    catch (e) { return {}; }
+  };
+  function kunciJadwal() {
+    const d = dataJadwal();
+    return [d.movie ? d.movie.title : "", d.date, d.studio, d.time].join("|");
   }
   function kursiAwal(key) {
     let h = 0;
@@ -1290,83 +1256,32 @@ dialog p {
     }
     return terisi;
   }
-  const kunci = () => [selFilm.value, isoLokal(hari(state.tanggal)), state.kelas, state.jam].join("|");
-  const kursiTerisi = () => new Set(kursiAwal(kunci()).concat(muatSimpanan()[kunci()] || []));
-  // Harga mengikuti aturan yang sudah dipakai pada bagian jadwal website:
-  // Regular 2D: Rp45.000 (hari biasa), Rp55.000 (Sabtu)
-  // Gold Class: Rp80.000 (hari biasa), Rp90.000 (Sabtu)
-  function hargaKelas(indeksKelas) {
-    const isWeekend = tglPanjang(state.tanggal).toLowerCase().includes("sabtu");
-    if (indeksKelas === 1) return isWeekend ? 90000 : 80000;
-    return isWeekend ? 55000 : 45000;
+  function kursiTerisi() {
+    const key = kunciJadwal();
+    return new Set(kursiAwal(key).concat(muatSimpanan()[key] || []));
   }
-  const harga = () => (state.kelas === null ? 0 : hargaKelas(state.kelas));
-
-  // ---- Tanggal ----
-  function gambarTanggal() {
-    const box = $("tanggal");
-    box.innerHTML = "";
-    for (let i = 0; i < JUMLAH_HARI; i++) {
-      const d = hari(i);
-      const b = document.createElement("button");
-      b.className = "tgl" + (i === state.tanggal ? " aktif" : "");
-      b.disabled = !adaJam(i);
-      b.innerHTML = "<small>" + (i === 0 ? "Hari Ini" : d.toLocaleDateString("id-ID", { weekday: "long" })) + "</small>" +
-        "<strong>" + d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + "</strong>";
-      b.addEventListener("click", () => { state.tanggal = i; state.kursi = []; info(""); pastikanSesi(); segarkan(); });
-      box.appendChild(b);
-    }
+  function simpan(kursi) {
+    const data = muatSimpanan();
+    const key = kunciJadwal();
+    data[key] = (data[key] || []).concat(kursi);
+    try { localStorage.setItem("bioskop-kursi", JSON.stringify(data)); } catch (e) {}
   }
+  const info = teks => { $("pesan-info").textContent = teks; };
+  const total = () => dataJadwal().price * state.kursi.length;
 
-  // ---- Studio dan jam ----
-  function pastikanSesi() {
-    // pertahankan pilihan kalau masih tersedia, kalau tidak ambil jam pertama yang masih ada
-    if (state.kelas !== null && state.jam && !jamLewat(state.tanggal, state.jam)) return;
-    for (let k = 0; k < JADWAL.length; k++) {
-      const j = JADWAL[k].jam.find(x => !jamLewat(state.tanggal, x));
-      if (j) { state.kelas = k; state.jam = j; return; }
-    }
-    state.kelas = null; state.jam = null;
-  }
-
-  function gambarSesi() {
-    const box = $("sesi");
-    box.innerHTML = "";
-    JADWAL.forEach((k, ki) => {
-      const div = document.createElement("div");
-      div.className = "sesi";
-      div.innerHTML = '<div class="sesi-atas"><strong>' + k.kelas + " &bull; " + k.studio + "</strong><span>" + rp(hargaKelas(ki)) + "</span></div>";
-      const daftar = document.createElement("div");
-      daftar.className = "jam-daftar";
-      k.jam.forEach(j => {
-        const b = document.createElement("button");
-        const aktif = state.kelas === ki && state.jam === j;
-        b.className = "jam" + (aktif ? " aktif" : "");
-        b.textContent = j;
-        b.disabled = jamLewat(state.tanggal, j);
-        b.setAttribute("aria-pressed", String(aktif));
-        b.addEventListener("click", () => { state.kelas = ki; state.jam = j; state.kursi = []; info(""); segarkan(); });
-        daftar.appendChild(b);
-      });
-      div.appendChild(daftar);
-      box.appendChild(div);
-    });
-  }
-
-  // ---- Peta kursi ----
   function gambarDenah() {
     const denah = $("denah");
     denah.innerHTML = "";
-    if (state.kelas === null) { denah.innerHTML = '<p class="hint" style="grid-column:1/-1;text-align:center">Pilih studio dan jam dulu.</p>'; return; }
     const terisi = kursiTerisi();
     state.kursi = state.kursi.filter(k => !terisi.has(k));
-    BARIS.forEach(b => {
-      const huruf = document.createElement("span");
-      huruf.className = "huruf"; huruf.textContent = b;
-      denah.appendChild(huruf);
+    BARIS.forEach(hurufBaris => {
+      const label = document.createElement("span");
+      label.className = "huruf";
+      label.textContent = hurufBaris;
+      denah.appendChild(label);
       for (let n = 1; n <= 10; n++) {
-        if (n === 6) denah.appendChild(document.createElement("span")); // lorong
-        const id = b + n;
+        if (n === 6) denah.appendChild(document.createElement("span"));
+        const id = hurufBaris + n;
         const btn = document.createElement("button");
         btn.className = "seat" + (state.kursi.includes(id) ? " dipilih" : "");
         btn.textContent = n;
@@ -1381,40 +1296,42 @@ dialog p {
 
   function klikKursi(id) {
     const i = state.kursi.indexOf(id);
-    if (i >= 0) {
-      state.kursi.splice(i, 1);
-    } else {
+    if (i >= 0) state.kursi.splice(i, 1);
+    else {
       if (state.kursi.length >= state.jumlah) {
-        info("Kamu memilih " + state.jumlah + " tiket. Tambah jumlah tiket atau lepas kursi lain dulu.");
+        info("Jumlah kursi sudah sesuai jumlah tiket. Tambah tiket atau lepas kursi lain dulu.");
         return;
       }
       state.kursi.push(id);
     }
     info("");
-    gambarDenah(); gambarRingkasan();
+    gambarDenah();
+    gambarRingkasan();
   }
 
-  const info = teks => { $("pesan-info").textContent = teks; };
-
-  // ---- Ringkasan dan kalkulasi harga ----
-  const baris = (label, nilai) => "<div><dt>" + label + "</dt><dd>" + nilai + "</dd></div>";
-  const total = () => harga() * state.kursi.length;
-
   function rincianHTML() {
+    const d = dataJadwal();
     let html = "";
-    if (state.kelas !== null) html += baris("Studio", JADWAL[state.kelas].kelas + " &bull; " + JADWAL[state.kelas].studio);
+    if (d.studio) html += baris("Studio", d.studio);
     html += baris("Kursi", state.kursi.length ? state.kursi.slice().sort().join(", ") : "Belum dipilih");
-    if (state.kursi.length) html += baris("Tiket x " + state.kursi.length + " @ " + rp(harga()), rp(total()));
+    if (state.kursi.length) html += baris("Tiket x " + state.kursi.length + " @ " + rp(d.price), rp(total()));
     return html;
   }
 
   function gambarRingkasan() {
-    const f = films.find(x => x.id === selFilm.value);
-    $("r-poster").style.visibility = "visible";
-    $("r-poster").src = encodeURI(f.poster);
-    $("r-poster").alt = "Poster " + f.judul;
-    $("r-judul").textContent = f.judul;
-    $("r-jadwal").textContent = state.jam ? tglPanjang(state.tanggal) + ", " + state.jam : "Belum ada jadwal";
+    const d = dataJadwal();
+    const poster = $("r-poster");
+    if (d.movie) {
+      poster.style.visibility = "visible";
+      poster.src = d.movie.image;
+      poster.alt = "Poster " + d.movie.title;
+      $("r-judul").textContent = d.movie.title;
+      $("r-jadwal").textContent = d.date + (d.time ? " • " + d.time : "");
+    } else {
+      poster.style.visibility = "hidden";
+      $("r-judul").textContent = "Belum ada film dipilih";
+      $("r-jadwal").textContent = "Pilih jadwal pada bagian Jadwal";
+    }
     $("rincian").innerHTML = rincianHTML();
     $("total").textContent = rp(total());
     $("jumlah").textContent = state.jumlah;
@@ -1422,48 +1339,55 @@ dialog p {
     $("tambah").disabled = state.jumlah >= MAKS_TIKET;
   }
 
-  function segarkan() { gambarTanggal(); gambarSesi(); gambarDenah(); gambarRingkasan(); }
+  function segarkan() { gambarDenah(); gambarRingkasan(); }
 
-  // ---- Event ----
   $("kurang").addEventListener("click", () => {
-    if (state.jumlah > 1) { state.jumlah--; state.kursi = state.kursi.slice(0, state.jumlah); info(""); segarkan(); }
+    if (state.jumlah > 1) {
+      state.jumlah--;
+      state.kursi = state.kursi.slice(0, state.jumlah);
+      info(""); segarkan();
+    }
   });
   $("tambah").addEventListener("click", () => {
     if (state.jumlah < MAKS_TIKET) { state.jumlah++; info(""); segarkan(); }
   });
-  selFilm.addEventListener("change", () => { state.kursi = []; info(""); segarkan(); });
 
   $("pesan").addEventListener("click", () => {
-    if (state.kelas === null) { info("Pilih studio dan jam tayang dulu."); return; }
+    const d = dataJadwal();
+    if (!d.movie || !d.studio || !d.time || !d.date || !d.price) {
+      info("Pilih film, tanggal, studio, dan jam tayang terlebih dahulu pada bagian Jadwal.");
+      return;
+    }
     if (state.kursi.length !== state.jumlah) {
       info("Pilih " + (state.jumlah - state.kursi.length) + " kursi lagi untuk melanjutkan.");
       return;
     }
-    const f = films.find(x => x.id === selFilm.value);
     $("k-kode").textContent = "BSK-" + Math.random().toString(36).slice(2, 7).toUpperCase();
     $("k-rincian").innerHTML =
-      baris("Film", f.judul) +
-      baris("Jadwal", tglPanjang(state.tanggal) + ", " + state.jam) +
-      rincianHTML() +
-      baris("<strong>Total</strong>", "<strong>" + rp(total()) + "</strong>");
-    simpan(kunci(), state.kursi);
+      baris("Film", d.movie.title) +
+      baris("Tanggal", d.date) +
+      baris("Studio", d.studio) +
+      baris("Jam", d.time) +
+      baris("Jumlah tiket", state.jumlah) +
+      baris("Kursi", state.kursi.slice().sort().join(", ")) +
+      baris("Total", "<strong>" + rp(total()) + "</strong>");
+    simpan(state.kursi);
     state.kursi = [];
     info("");
-    $("overlay").classList.add("buka");
+    $("booking-confirm-overlay").classList.add("buka");
     $("selesai").focus();
     segarkan();
   });
-  $("selesai").addEventListener("click", () => $("overlay").classList.remove("buka"));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") $("overlay").classList.remove("buka"); });
 
-  // ---- Mulai. Bisa dibuka dari halaman lain, contoh: booking.html?film=moana ----
-  films.forEach(f => selFilm.add(new Option(f.judul, f.id)));
-  const p = new URLSearchParams(location.search);
-  if (films.some(f => f.id === p.get("film"))) selFilm.value = p.get("film");
-  const awal = Array.from({ length: JUMLAH_HARI }, (_, i) => i).find(adaJam);
-  state.tanggal = awal === undefined ? 0 : awal;
-  pastikanSesi();
+  $("selesai").addEventListener("click", () => $("booking-confirm-overlay").classList.remove("buka"));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") $("booking-confirm-overlay").classList.remove("buka");
+  });
+
+  // Bisa dipanggil saat pengunjung mengubah pilihan di bagian Jadwal.
+  window.refreshTicketBooking = () => { state.kursi = []; info(""); segarkan(); };
   segarkan();
+});
 </script></div>
 
 </section>
@@ -1823,6 +1747,7 @@ function setMovie(movie) {
     renderMovieCards(movie);
     renderStudios(movie.studios);
     updateSummary();
+    if (window.refreshTicketBooking) window.refreshTicketBooking();
 }
 
 function renderStudios(studios) {
@@ -1864,6 +1789,7 @@ function renderStudios(studios) {
 
                 renderStudios(currentMovie.studios);
                 updateSummary();
+                if (window.refreshTicketBooking) window.refreshTicketBooking();
             });
 
             timeList.appendChild(btn);
@@ -1909,6 +1835,7 @@ dateButtons.forEach(btn => {
 
         renderStudios(currentMovie.studios);
         updateSummary();
+        if (window.refreshTicketBooking) window.refreshTicketBooking();
     });
 });
 
@@ -1964,242 +1891,7 @@ setMovie(movies[0]);
 
 </script>
 
-<script>
-(() => {
 
-  // ---- Data: harga mengikuti kelas studio ----
-  const JADWAL = [
-    { kelas: "Regular 2D", studio: "Studio 1", jam: ["12:00", "14:15", "16:30", "18:45"] },
-    { kelas: "Gold Class", studio: "Studio Premiere", jam: ["13:30", "17:00"] }
-  ];
-  const JUMLAH_HARI = 5;
-  const MAKS_TIKET = 8;
-  const BARIS = ["A", "B", "C", "D", "E", "F", "G", "H"];
-  const films = [
-    { id: "encanto", judul: "Encanto", poster: "images/encanto.jpg" },
-    { id: "exorcist", judul: "The Exorcist: Martyrs", poster: "images/exorcist.jpeg" },
-    { id: "frozen", judul: "Frozen", poster: "images/frozen.jpg" },
-    { id: "insidious", judul: "Insidious", poster: "images/insidious.jpeg" },
-    { id: "moana", judul: "Moana", poster: "images/moana.jpg" },
-    { id: "spiderverse", judul: "Spider-Man: Into the Spider-Verse", poster: "images/spiderman into the spiderverse.jpg" },
-    { id: "nowayhome", judul: "Spider-Man: No Way Home", poster: "images/spiderman no way home.jpg" },
-    { id: "batman", judul: "The Batman", poster: "images/the batman.jpg" },
-    { id: "conjuring", judul: "The Conjuring", poster: "images/the conjuring.jpeg" }
-  ];
-
-  const $ = id => document.getElementById(id);
-  const selFilm = $("film");
-  // state.tanggal = indeks hari (0 = hari ini), state.kelas = indeks JADWAL, state.jam = teks jam
-  const state = { jumlah: 2, kursi: [], tanggal: 0, kelas: null, jam: null };
-
-  const rp = n => "Rp" + n.toLocaleString("id-ID");
-  const isoLokal = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const hari = i => { const d = new Date(); d.setDate(d.getDate() + i); return d; };
-  const tglPanjang = i => hari(i).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
-
-  // Jam yang sudah lewat tidak bisa dipilih (hanya untuk hari ini)
-  function jamLewat(i, jam) {
-    if (i !== 0) return false;
-    const [h, m] = jam.split(":").map(Number);
-    const n = new Date();
-    return h * 60 + m <= n.getHours() * 60 + n.getMinutes();
-  }
-  const adaJam = i => JADWAL.some(k => k.jam.some(j => !jamLewat(i, j)));
-
-  // ---- Penyimpanan kursi terisi ----
-  const muatSimpanan = () => { try { return JSON.parse(localStorage.getItem("bioskop-kursi") || "{}"); } catch (e) { return {}; } };
-  function simpan(key, kursi) {
-    const data = muatSimpanan();
-    data[key] = (data[key] || []).concat(kursi);
-    try { localStorage.setItem("bioskop-kursi", JSON.stringify(data)); } catch (e) {}
-  }
-  function kursiAwal(key) {
-    let h = 0;
-    for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const terisi = [];
-    for (let i = 0; i < 18; i++) {
-      h = (h * 1664525 + 1013904223) >>> 0;
-      terisi.push(BARIS[h % 8] + (((h >>> 8) % 10) + 1));
-    }
-    return terisi;
-  }
-  const kunci = () => [selFilm.value, isoLokal(hari(state.tanggal)), state.kelas, state.jam].join("|");
-  const kursiTerisi = () => new Set(kursiAwal(kunci()).concat(muatSimpanan()[kunci()] || []));
-  // Harga mengikuti aturan yang sudah dipakai pada bagian jadwal website:
-  // Regular 2D: Rp45.000 (hari biasa), Rp55.000 (Sabtu)
-  // Gold Class: Rp80.000 (hari biasa), Rp90.000 (Sabtu)
-  function hargaKelas(indeksKelas) {
-    const isWeekend = tglPanjang(state.tanggal).toLowerCase().includes("sabtu");
-    if (indeksKelas === 1) return isWeekend ? 90000 : 80000;
-    return isWeekend ? 55000 : 45000;
-  }
-  const harga = () => (state.kelas === null ? 0 : hargaKelas(state.kelas));
-
-  // ---- Tanggal ----
-  function gambarTanggal() {
-    const box = $("tanggal");
-    box.innerHTML = "";
-    for (let i = 0; i < JUMLAH_HARI; i++) {
-      const d = hari(i);
-      const b = document.createElement("button");
-      b.className = "tgl" + (i === state.tanggal ? " aktif" : "");
-      b.disabled = !adaJam(i);
-      b.innerHTML = "<small>" + (i === 0 ? "Hari Ini" : d.toLocaleDateString("id-ID", { weekday: "long" })) + "</small>" +
-        "<strong>" + d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + "</strong>";
-      b.addEventListener("click", () => { state.tanggal = i; state.kursi = []; info(""); pastikanSesi(); segarkan(); });
-      box.appendChild(b);
-    }
-  }
-
-  // ---- Studio dan jam ----
-  function pastikanSesi() {
-    // pertahankan pilihan kalau masih tersedia, kalau tidak ambil jam pertama yang masih ada
-    if (state.kelas !== null && state.jam && !jamLewat(state.tanggal, state.jam)) return;
-    for (let k = 0; k < JADWAL.length; k++) {
-      const j = JADWAL[k].jam.find(x => !jamLewat(state.tanggal, x));
-      if (j) { state.kelas = k; state.jam = j; return; }
-    }
-    state.kelas = null; state.jam = null;
-  }
-
-  function gambarSesi() {
-    const box = $("sesi");
-    box.innerHTML = "";
-    JADWAL.forEach((k, ki) => {
-      const div = document.createElement("div");
-      div.className = "sesi";
-      div.innerHTML = '<div class="sesi-atas"><strong>' + k.kelas + " &bull; " + k.studio + "</strong><span>" + rp(hargaKelas(ki)) + "</span></div>";
-      const daftar = document.createElement("div");
-      daftar.className = "jam-daftar";
-      k.jam.forEach(j => {
-        const b = document.createElement("button");
-        const aktif = state.kelas === ki && state.jam === j;
-        b.className = "jam" + (aktif ? " aktif" : "");
-        b.textContent = j;
-        b.disabled = jamLewat(state.tanggal, j);
-        b.setAttribute("aria-pressed", String(aktif));
-        b.addEventListener("click", () => { state.kelas = ki; state.jam = j; state.kursi = []; info(""); segarkan(); });
-        daftar.appendChild(b);
-      });
-      div.appendChild(daftar);
-      box.appendChild(div);
-    });
-  }
-
-  // ---- Peta kursi ----
-  function gambarDenah() {
-    const denah = $("denah");
-    denah.innerHTML = "";
-    if (state.kelas === null) { denah.innerHTML = '<p class="hint" style="grid-column:1/-1;text-align:center">Pilih studio dan jam dulu.</p>'; return; }
-    const terisi = kursiTerisi();
-    state.kursi = state.kursi.filter(k => !terisi.has(k));
-    BARIS.forEach(b => {
-      const huruf = document.createElement("span");
-      huruf.className = "huruf"; huruf.textContent = b;
-      denah.appendChild(huruf);
-      for (let n = 1; n <= 10; n++) {
-        if (n === 6) denah.appendChild(document.createElement("span")); // lorong
-        const id = b + n;
-        const btn = document.createElement("button");
-        btn.className = "seat" + (state.kursi.includes(id) ? " dipilih" : "");
-        btn.textContent = n;
-        btn.disabled = terisi.has(id);
-        btn.setAttribute("aria-pressed", String(state.kursi.includes(id)));
-        btn.setAttribute("aria-label", "Kursi " + id + (btn.disabled ? ", terisi" : ""));
-        btn.addEventListener("click", () => klikKursi(id));
-        denah.appendChild(btn);
-      }
-    });
-  }
-
-  function klikKursi(id) {
-    const i = state.kursi.indexOf(id);
-    if (i >= 0) {
-      state.kursi.splice(i, 1);
-    } else {
-      if (state.kursi.length >= state.jumlah) {
-        info("Kamu memilih " + state.jumlah + " tiket. Tambah jumlah tiket atau lepas kursi lain dulu.");
-        return;
-      }
-      state.kursi.push(id);
-    }
-    info("");
-    gambarDenah(); gambarRingkasan();
-  }
-
-  const info = teks => { $("pesan-info").textContent = teks; };
-
-  // ---- Ringkasan dan kalkulasi harga ----
-  const baris = (label, nilai) => "<div><dt>" + label + "</dt><dd>" + nilai + "</dd></div>";
-  const total = () => harga() * state.kursi.length;
-
-  function rincianHTML() {
-    let html = "";
-    if (state.kelas !== null) html += baris("Studio", JADWAL[state.kelas].kelas + " &bull; " + JADWAL[state.kelas].studio);
-    html += baris("Kursi", state.kursi.length ? state.kursi.slice().sort().join(", ") : "Belum dipilih");
-    if (state.kursi.length) html += baris("Tiket x " + state.kursi.length + " @ " + rp(harga()), rp(total()));
-    return html;
-  }
-
-  function gambarRingkasan() {
-    const f = films.find(x => x.id === selFilm.value);
-    $("r-poster").style.visibility = "visible";
-    $("r-poster").src = encodeURI(f.poster);
-    $("r-poster").alt = "Poster " + f.judul;
-    $("r-judul").textContent = f.judul;
-    $("r-jadwal").textContent = state.jam ? tglPanjang(state.tanggal) + ", " + state.jam : "Belum ada jadwal";
-    $("rincian").innerHTML = rincianHTML();
-    $("total").textContent = rp(total());
-    $("jumlah").textContent = state.jumlah;
-    $("kurang").disabled = state.jumlah <= 1;
-    $("tambah").disabled = state.jumlah >= MAKS_TIKET;
-  }
-
-  function segarkan() { gambarTanggal(); gambarSesi(); gambarDenah(); gambarRingkasan(); }
-
-  // ---- Event ----
-  $("kurang").addEventListener("click", () => {
-    if (state.jumlah > 1) { state.jumlah--; state.kursi = state.kursi.slice(0, state.jumlah); info(""); segarkan(); }
-  });
-  $("tambah").addEventListener("click", () => {
-    if (state.jumlah < MAKS_TIKET) { state.jumlah++; info(""); segarkan(); }
-  });
-  selFilm.addEventListener("change", () => { state.kursi = []; info(""); segarkan(); });
-
-  $("pesan").addEventListener("click", () => {
-    if (state.kelas === null) { info("Pilih studio dan jam tayang dulu."); return; }
-    if (state.kursi.length !== state.jumlah) {
-      info("Pilih " + (state.jumlah - state.kursi.length) + " kursi lagi untuk melanjutkan.");
-      return;
-    }
-    const f = films.find(x => x.id === selFilm.value);
-    $("k-kode").textContent = "BSK-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-    $("k-rincian").innerHTML =
-      baris("Film", f.judul) +
-      baris("Jadwal", tglPanjang(state.tanggal) + ", " + state.jam) +
-      rincianHTML() +
-      baris("<strong>Total</strong>", "<strong>" + rp(total()) + "</strong>");
-    simpan(kunci(), state.kursi);
-    state.kursi = [];
-    info("");
-    $("booking-confirm-overlay").classList.add("buka");
-    $("selesai").focus();
-    segarkan();
-  });
-  $("selesai").addEventListener("click", () => $("booking-confirm-overlay").classList.remove("buka"));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") $("booking-confirm-overlay").classList.remove("buka"); });
-
-  // ---- Mulai. Bisa dibuka dari halaman lain, contoh: booking.html?film=moana ----
-  films.forEach(f => selFilm.add(new Option(f.judul, f.id)));
-  const p = new URLSearchParams(location.search);
-  if (films.some(f => f.id === p.get("film"))) selFilm.value = p.get("film");
-  const awal = Array.from({ length: JUMLAH_HARI }, (_, i) => i).find(adaJam);
-  state.tanggal = awal === undefined ? 0 : awal;
-  pastikanSesi();
-  segarkan();
-
-})();
-</script>
 
 </body>
 </html>
